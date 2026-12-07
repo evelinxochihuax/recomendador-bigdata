@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recomendador de productos · Dashboard Big Data</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #eaeded; --surface-1: #ffffff; --border: #d5d9d9;
+  --text-primary: #0f1111; --text-secondary: #565959; --grid: #e7e9ec;
+  --series-1: #ff9900; --series-2: #146eb4; --series-3: #00a888;
+  --nav: #232f3e; --nav-2: #131921; --link: #007185; --accent: #ff9900;
+  --seq-light: #b6d5f8; --seq-dark: #1757ac;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #0f1419; --surface-1: #1b2430; --border: #2f3b4a;
+    --text-primary: #eef1f4; --text-secondary: #a3adb8; --grid: #2a3542;
+    --series-1: #ff9900; --series-2: #3d8fd6; --series-3: #00a888;
+    --nav: #131921; --nav-2: #0b0f14; --link: #4fc3d9; --accent: #ff9900;
+    --seq-light: #1757ac; --seq-dark: #84b9f3;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-0: #0f1419; --surface-1: #1b2430; --border: #2f3b4a;
+  --text-primary: #eef1f4; --text-secondary: #a3adb8; --grid: #2a3542;
+  --series-1: #ff9900; --series-2: #3d8fd6; --series-3: #00a888;
+  --nav: #131921; --nav-2: #0b0f14; --link: #4fc3d9; --accent: #ff9900;
+  --seq-light: #1757ac; --seq-dark: #84b9f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh; padding: 0 0 32px; }
+.topbar { background: var(--nav-2); color: #fff; }
+.topbar .in { max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand .logo { width: 38px; height: 38px; border-radius: 8px; background: var(--accent); color: #131921; display: grid; place-items: center; font-weight: 800; font-size: 20px; }
+.brand h1 { color: #fff; }
+.brand .sub { color: #ccd3db; }
+.subbar { background: var(--nav); color: #fff; font-size: 13px; }
+.subbar .in { max-width: 1200px; margin: 0 auto; padding: 8px 24px; display: flex; gap: 18px; flex-wrap: wrap; }
+.subbar a { color: #fff; }
+.subbar a:hover { color: var(--accent); text-decoration: none; }
+.wrap { padding: 20px 24px 0; }
+.kpi { border-top: 4px solid var(--accent); }
+#theme { background: transparent; color: #fff; border-color: #5a6b7d; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.pcard { border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; background: var(--surface-1); }
+.pcard .img { height: 96px; display: grid; place-items: center; }
+.pcard .img img, .big { max-height: 96px; max-width: 100%; object-fit: contain; border-radius: 6px; }
+.pcard .nm { font-size: 13px; line-height: 1.3; max-height: 2.6em; overflow: hidden; }
+.pcard .meta { font-size: 12px; color: var(--text-secondary); }
+.pcard .rank { font-size: 11px; font-weight: 700; color: #131921; background: var(--accent); border-radius: 4px; padding: 0 6px; align-self: flex-start; }
+.stars { color: #de7921; letter-spacing: 1px; }
+.th { width: 40px; height: 40px; object-fit: contain; border-radius: 6px; background: #fff; vertical-align: middle; }
+.ph { width: 40px; height: 40px; border-radius: 6px; display: inline-grid; place-items: center; background: var(--grid); color: var(--text-secondary); font-size: 18px; vertical-align: middle; }
+.pcard .ph { width: 72px; height: 72px; font-size: 30px; }
+.prod { display: flex; align-items: center; gap: 10px; }
+.aff { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.aff i { display: inline-block; height: 8px; border-radius: 4px; background: var(--accent); }
+td.nw { white-space: nowrap; }
+.intro p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; }
+.req { display: flex; gap: 14px; align-items: center; margin: 28px 0 12px; padding: 12px 16px; background: var(--nav); color: #fff; border-radius: 10px; }
+.req .num { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #131921; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+.req h2 { color: #fff; font-size: 17px; } .req code { background: rgba(255,255,255,.16); color: #fff; } .req p { margin: 2px 0 0; font-size: 13px; color: #ccd3db; }
+.how { font-size: 12.5px; color: var(--text-secondary); margin-top: 10px; line-height: 1.45; }
+.insight { font-size: 13px; margin-top: 8px; padding: 8px 10px; border-left: 4px solid var(--accent); background: rgba(255,153,0,.08); border-radius: 4px; line-height: 1.45; }
+.insight:empty { display: none; }
+.insight::before { content: "Conclusión: "; font-weight: 700; }
+code { font-size: 12px; background: var(--grid); padding: 1px 4px; border-radius: 4px; }
+.wrap { max-width: 1200px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 0 0 2px; }
+.sub { color: var(--text-secondary); font-size: 13px; margin: 0; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; min-width: 0; }
+.c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c6 { grid-column: span 6; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+@media (max-width: 900px) { .c3, .c4, .c6, .c8 { grid-column: span 12; } }
+.kpi .v { font-size: 28px; font-weight: 650; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.kpi .l { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+.kpi .d { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+svg text { fill: var(--text-secondary); font-size: 11px; }
+svg .lbl { fill: var(--text-primary); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+th { color: var(--text-secondary); font-weight: 600; font-size: 12px; }
+td.n, th.n { text-align: right; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-primary); margin: 8px 0 4px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+#tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 8px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.15); display: none; z-index: 10; white-space: nowrap; }
+select, button { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); }
+a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+.pill { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--border); color: var(--text-secondary); }
+.pill.hit { border-color: var(--accent); background: rgba(255,153,0,.12); color: var(--text-primary); }
+.scroll { max-height: 380px; overflow: auto; }
+.note { font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="topbar"><div class="in">
+  <div class="brand"><div class="logo" aria-hidden="true">R</div>
+    <div><h1>Recomendador de productos · Software</h1><p class="sub" id="source"></p></div></div>
+  <button id="theme" type="button">Cambiar tema</button>
+</div></div>
+<nav class="subbar"><div class="in">
+  <a href="#req1">1 · Ingesta y procesamiento</a><a href="#req2">2 · Almacenamiento</a>
+  <a href="#req3">3 · Análisis exploratorio</a><a href="#req4">4 · Modelo predictivo</a><a href="#sec-demo">Prueba el recomendador</a>
+</div></nav>
+<div class="wrap">
+
+  <div class="grid" id="kpis"></div>
+
+  <div class="req" id="req1"><span class="num">1</span><div><h2>Ingesta y procesamiento inicial</h2>
+    <p>Spark lee el archivo comprimido de reseñas, se queda solo con las columnas útiles, elimina duplicados y aplica el filtro 5-core.</p></div></div>
+  <div class="grid">
+    <section class="card c6"><h2>Del archivo crudo al dataset de entrenamiento</h2><p class="sub">Número de calificaciones en cada etapa del procesamiento</p>
+      <div id="ch-funnel"></div>
+      <div class="how"><b>Cómo leerla:</b> cada barra es una etapa; la diferencia entre barras son los registros que se descartaron.</div>
+      <div class="insight" id="in-funnel"></div></section>
+    <section class="card c6" id="sec-quality"><h2>Reglas de calidad aplicadas</h2><p class="sub">Registros descartados por cada regla de limpieza</p>
+      <table id="tb-quality"></table>
+      <div class="insight" id="in-quality"></div></section>
+  </div>
+
+  <div class="req" id="req2"><span class="num">2</span><div><h2>Almacenamiento</h2>
+    <p>Los datos limpios se guardan en formato columnar Parquet y se registran como tablas en el metastore de Hive (base de datos <code>retail</code>), consultables con SQL.</p></div></div>
+  <div class="grid">
+    <section class="card c12"><h2>Tablas del data lake</h2><p class="sub">Qué se guarda, en qué formato y cuánto ocupa</p>
+      <div class="scroll"><table id="tb-storage"></table></div>
+      <div class="insight" id="in-storage"></div></section>
+  </div>
+
+  <div class="req" id="req3"><span class="num">3</span><div><h2>Análisis exploratorio (Spark SQL)</h2>
+    <p>Consultas SQL sobre las tablas Hive para entender cómo califican los clientes, qué tan activos son y qué productos concentran la atención.</p></div></div>
+  <div class="grid">
+    <section class="card c6"><h2>Distribución de calificaciones</h2><p class="sub">Cuántas reseñas hay de cada número de estrellas</p><div id="ch-rating"></div>
+      <div class="how"><b>Cómo leerla:</b> barras más altas = más reseñas con esa calificación. Pasa el cursor para ver el porcentaje.</div>
+      <div class="insight" id="in-rating"></div></section>
+    <section class="card c6"><h2>Actividad de los clientes</h2><p class="sub">Clientes agrupados según cuántos productos calificaron</p><div id="ch-activity"></div>
+      <div class="how"><b>Cómo leerla:</b> cada barra cuenta clientes; por ejemplo, "6-10" son los que calificaron entre 6 y 10 productos.</div>
+      <div class="insight" id="in-activity"></div></section>
+    <section class="card c12"><h2>Reseñas por mes</h2><p class="sub">Volumen mensual de calificaciones a lo largo del tiempo</p><div id="ch-month"></div>
+      <div class="how"><b>Cómo leerla:</b> eje horizontal = mes, eje vertical = número de reseñas. Pasa el cursor para ver cada mes y su calificación media.</div>
+      <div class="insight" id="in-month"></div></section>
+    <section class="card c12"><h2>Reseñas por sección</h2><p class="sub">Sección o subcategoría de Amazon de cada producto (las 10 con más reseñas; el resto en "Otras")</p><div id="ch-cat"></div>
+      <div class="insight" id="in-cat"></div></section>
+    <section class="card c12" id="sec-top"><h2>Productos más calificados</h2><p class="sub" id="pop-note"></p><div class="gallery" id="gal-top"></div>
+      <div class="how"><b>Cómo leerla:</b> los 12 productos con más reseñas, con su calificación media. Clic en el nombre para abrir su página en Amazon.</div>
+      <div class="insight" id="in-top"></div></section>
+  </div>
+
+  <div class="req" id="req4"><span class="num">4</span><div><h2>Modelo predictivo y métricas (Spark MLlib · ALS)</h2>
+    <p>ALS aprende gustos ocultos de clientes y productos a partir de quién calificó qué. Se entrena con el 80 % de las reseñas y se evalúa con el 20 % restante, que el modelo nunca vio.</p></div></div>
+  <div class="grid">
+    <section class="card c8" id="sec-model"><h2>¿Recomienda bien? Métricas del top-10</h2>
+      <p class="sub">Calidad de la lista de 10 recomendaciones en el conjunto de prueba. Más alto es mejor.</p>
+      <div class="legend" id="lg-models"></div><div id="ch-models"></div>
+      <div class="how"><b>Cómo leerla:</b> <b>Precision@10</b> = de los 10 recomendados, qué fracción el cliente sí valoró bien (4-5★);
+      <b>Recall@10</b> = de los productos que le gustaron, qué fracción aparece en sus 10; <b>NDCG@10</b> y <b>MAP@10</b> premian además que los aciertos salgan arriba de la lista.
+      La barra naranja (modelo) se compara con la azul ("recomendar siempre lo más popular").</div>
+      <div class="insight" id="in-models"></div></section>
+    <section class="card c4"><h2>¿Predice las estrellas?</h2><p class="sub">Error al predecir la calificación (RMSE, más bajo es mejor)</p>
+      <div id="ch-rmse"></div>
+      <div class="how"><b>Cómo leerla:</b> RMSE = error promedio en estrellas. Se compara con predecir siempre la calificación media.</div>
+      <div class="insight" id="in-rmse"></div></section>
+
+    <section class="card c12" id="sec-demo">
+      <h2>Prueba el recomendador</h2>
+      <p class="sub">Elige un cliente real (de una muestra de 300): a la izquierda lo que ya calificó; a la derecha las 10 recomendaciones del modelo, todas de productos que todavía no ha calificado.</p>
+      <div style="margin:12px 0; display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+        <label for="user">Cliente:</label> <select id="user"></select> <button id="rnd" type="button">Aleatorio</button>
+        <span class="sub" id="uinfo"></span>
+      </div>
+      <div class="grid">
+        <div class="c6"><h2>Historial del cliente</h2><div class="scroll"><table id="tb-hist"></table></div></div>
+        <div class="c6"><h2>Top-10 recomendado</h2><div class="scroll"><table id="tb-recs"></table></div>
+          <div class="note">Resaltada la sección si coincide con una de las 3 más frecuentes del cliente. <b>Afinidad</b> es el puntaje del ALS implícito relativo a la primera recomendación (100 %): sirve para ordenar la lista, no es una calificación en estrellas.</div></div>
+      </div>
+    </section>
+    <section class="card c12"><h2>Ajuste de hiperparámetros</h2><p class="sub">Combinaciones probadas en un conjunto de validación (10 % del entrenamiento)</p>
+      <div class="scroll"><table id="tb-hp"></table></div>
+      <div class="how"><b>Cómo leerla:</b> <i>rank</i> = número de gustos ocultos que aprende el modelo; <i>regParam</i> = cuánto se penaliza la complejidad (evita memorizar); <i>alpha</i> = cuánta confianza se da a cada reseña en el modelo implícito.</div>
+      <div class="insight" id="in-hp"></div></section>
+  </div>
+</div>
+<div id="tip"></div>
+</div>
+<script>
+const D = /*__DATA__*/null;
+const fmt = new Intl.NumberFormat('es');
+const nf = (x, d=0) => new Intl.NumberFormat('es', {maximumFractionDigits: d, minimumFractionDigits: d}).format(x);
+const NS = 'http://www.w3.org/2000/svg';
+const tip = document.getElementById('tip');
+function el(tag, attrs={}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function showTip(ev, html) { tip.innerHTML = html; tip.style.display = 'block'; tip.style.left = (ev.clientX + 12) + 'px'; tip.style.top = (ev.clientY + 12) + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return v; }
+function compact(v) { if (v === 0) return '0'; if (v < 10) return nf(v, Number.isInteger(v) ? 0 : 2); return v >= 1e6 ? nf(v/1e6, 1) + ' M' : v >= 1e3 ? nf(v/1e3, v >= 1e4 ? 0 : 1) + ' k' : nf(v, v < 1 ? 2 : 0); }
+// barra con punta redondeada
+function barPath(x, y, w, h, horiz) {
+  const r = Math.min(4, (horiz ? h : w) / 2, horiz ? w : h);
+  if (!horiz) return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`;
+  return `M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`;
+}
+
+// grafica de barras
+function vbar(id, data, {height=220, color='var(--series-1)', fmtv=compact} = {}) {
+  const host = document.getElementById(id); host.innerHTML = '';
+  const W = host.clientWidth || 500, H = height, m = {t: 18, r: 8, b: 26, l: 44};
+  const svg = el('svg', {width: W, height: H, role: 'img'}, host);
+  const max = niceMax(Math.max(...data.map(d => d.value)));
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, bw = iw / data.length;
+  for (let i = 0; i <= 4; i++) { const y = m.t + ih - ih * i / 4;
+    el('line', {x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: 'var(--grid)'}, svg);
+    el('text', {x: m.l - 6, y: y + 4, 'text-anchor': 'end'}, svg).textContent = compact(max * i / 4); }
+  data.forEach((d, i) => {
+    const h = ih * d.value / max, x = m.l + i * bw + bw * 0.18, w = bw * 0.64;
+    el('path', {d: barPath(x, m.t + ih - h, w, h, false), fill: color}, svg);
+    el('text', {x: x + w / 2, y: H - 8, 'text-anchor': 'middle'}, svg).textContent = d.label;
+    const hit = el('rect', {x: m.l + i * bw, y: m.t, width: bw, height: ih, fill: 'transparent'}, svg);
+    hit.addEventListener('mousemove', e => showTip(e, d.tip || `<b>${d.label}</b><br>${fmtv(d.value)}`)); hit.addEventListener('mouseleave', hideTip);
+  });
+}
+
+// barras horizontales
+function hbar(id, data, {color='var(--series-1)'} = {}) {
+  const host = document.getElementById(id); host.innerHTML = '';
+  const rowH = 26, W = host.clientWidth || 500, m = {t: 4, r: 56, b: 4, l: Math.min(200, 16 + 6.4 * Math.max(...data.map(d => d.label.length)))}, H = m.t + m.b + rowH * data.length;
+  const svg = el('svg', {width: W, height: H, role: 'img'}, host);
+  const max = Math.max(...data.map(d => d.value)), iw = W - m.l - m.r;
+  data.forEach((d, i) => {
+    const y = m.t + i * rowH, w = iw * d.value / max;
+    el('text', {x: m.l - 8, y: y + rowH / 2 + 4, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = d.label;
+    el('path', {d: barPath(m.l, y + 5, w, rowH - 10, true), fill: color}, svg);
+    el('text', {x: m.l + w + 6, y: y + rowH / 2 + 4}, svg).textContent = compact(d.value);
+    const hit = el('rect', {x: 0, y, width: W, height: rowH, fill: 'transparent'}, svg);
+    hit.addEventListener('mousemove', e => showTip(e, d.tip)); hit.addEventListener('mouseleave', hideTip);
+  });
+}
+
+// grafica de linea
+function line(id, data, {height=220} = {}) {
+  const host = document.getElementById(id); host.innerHTML = '';
+  const W = host.clientWidth || 800, H = height, m = {t: 14, r: 12, b: 26, l: 48};
+  const svg = el('svg', {width: W, height: H, role: 'img'}, host);
+  const max = niceMax(Math.max(...data.map(d => d.value))), iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const X = i => m.l + iw * i / (data.length - 1), Y = v => m.t + ih - ih * v / max;
+  for (let i = 0; i <= 4; i++) { const y = m.t + ih - ih * i / 4;
+    el('line', {x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: 'var(--grid)'}, svg);
+    el('text', {x: m.l - 6, y: y + 4, 'text-anchor': 'end'}, svg).textContent = compact(max * i / 4); }
+  const step = Math.ceil(data.length / 8);
+  data.forEach((d, i) => { if (i % step === 0) el('text', {x: X(i), y: H - 8, 'text-anchor': 'middle'}, svg).textContent = d.label; });
+  el('path', {d: data.map((d, i) => `${i ? 'L' : 'M'}${X(i)},${Y(d.value)}`).join(''), fill: 'none', stroke: 'var(--series-1)', 'stroke-width': 2}, svg);
+  const cross = el('line', {y1: m.t, y2: m.t + ih, stroke: 'var(--text-secondary)', 'stroke-dasharray': '3 3', visibility: 'hidden'}, svg);
+  const dot = el('circle', {r: 4.5, fill: 'var(--series-1)', stroke: 'var(--surface-1)', 'stroke-width': 2, visibility: 'hidden'}, svg);
+  const hit = el('rect', {x: m.l, y: m.t, width: iw, height: ih, fill: 'transparent'}, svg);
+  hit.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect(); const i = Math.max(0, Math.min(data.length - 1, Math.round((e.clientX - r.left - m.l) / iw * (data.length - 1))));
+    cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('visibility', 'visible');
+    dot.setAttribute('cx', X(i)); dot.setAttribute('cy', Y(data[i].value)); dot.setAttribute('visibility', 'visible');
+    showTip(e, data[i].tip);
+  });
+  hit.addEventListener('mouseleave', () => { cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); hideTip(); });
+}
+
+// barras agrupadas
+function grouped(id, groups, series, {height=240} = {}) {
+  const host = document.getElementById(id); host.innerHTML = '';
+  const W = host.clientWidth || 700, H = height, m = {t: 18, r: 8, b: 28, l: 44};
+  const svg = el('svg', {width: W, height: H, role: 'img'}, host);
+  const max = niceMax(Math.max(...series.flatMap(s => s.values)));
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, gw = iw / groups.length, bw = Math.min(40, gw * 0.7 / series.length);
+  for (let i = 0; i <= 4; i++) { const y = m.t + ih - ih * i / 4;
+    el('line', {x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: 'var(--grid)'}, svg);
+    el('text', {x: m.l - 6, y: y + 4, 'text-anchor': 'end'}, svg).textContent = nf(max * i / 4, 2); }
+  groups.forEach((g, gi) => {
+    const x0 = m.l + gi * gw + (gw - bw * series.length - 2 * (series.length - 1)) / 2;
+    el('text', {x: m.l + gi * gw + gw / 2, y: H - 8, 'text-anchor': 'middle', class: 'lbl'}, svg).textContent = g;
+    series.forEach((s, si) => {
+      const v = s.values[gi], h = ih * v / max, x = x0 + si * (bw + 2);
+      el('path', {d: barPath(x, m.t + ih - h, bw, h, false), fill: s.color}, svg);
+      if (si === 0) el('text', {x: x + bw / 2, y: m.t + ih - h - 4, 'text-anchor': 'middle', class: 'lbl'}, svg).textContent = nf(v, 3);
+      const hit = el('rect', {x, y: m.t, width: bw + 2, height: ih, fill: 'transparent'}, svg);
+      hit.addEventListener('mousemove', e => showTip(e, `<b>${s.name}</b><br>${g}: ${nf(v, 4)}`)); hit.addEventListener('mouseleave', hideTip);
+    });
+  });
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+// link al producto en amazon
+const img = (url, cls='th') => url ? `<img class="${cls}" src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;ph&quot;>▣</span>'">` : '<span class="ph" aria-hidden="true">▣</span>';
+const stars = r => '<span class="stars">' + '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r)) + '</span>';
+const prod = (name, asin) => asin ? `<a href="https://www.amazon.com/dp/${encodeURIComponent(asin)}" target="_blank" rel="noopener">${esc(name)}</a>` : esc(name);
+function table(id, head, rows, numeric=[]) {
+  const t = document.getElementById(id);
+  t.innerHTML = '<thead><tr>' + head.map((h, i) => `<th class="${numeric.includes(i) ? 'n' : ''}">${h}</th>`).join('') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr>' + r.map((c, i) => `<td class="${numeric.includes(i) ? 'n' : ''}">${c}</td>`).join('') + '</tr>').join('') + '</tbody>';
+}
+
+const pct = (a, b) => nf(100 * a / b, 1) + ' %';
+const setI = (id, html) => { const e = document.getElementById(id); if (e) e.innerHTML = html; };
+
+function explain(E, M, Q, R, A, S) {
+  const imp = M.als_implicito, pop = M.baseline_popularidad, exp = M.als_explicito;
+  // 1. Ingesta
+  const start = A ? A.ratings_leidos : Q.ratings_crudos;
+  const funnel = [];
+  if (A) funnel.push({label: 'Reseñas leídas', value: A.ratings_leidos, tip: `<b>Reseñas leídas</b><br>${fmt.format(A.ratings_leidos)} del archivo original`},
+                     {label: `Tras filtro ${A.kcore}-core`, value: A.ratings_tras_kcore, tip: `<b>Tras deduplicar y filtro ${A.kcore}-core</b><br>${fmt.format(A.ratings_tras_kcore)}`});
+  funnel.push({label: 'Limpias (Parquet)', value: Q.ratings_limpios, tip: `<b>Tras reglas de calidad</b><br>${fmt.format(Q.ratings_limpios)}`});
+  funnel.push({label: 'Entrenamiento', value: M.n_train, tip: `<b>Entrenamiento (80 %)</b><br>${fmt.format(M.n_train)}`},
+              {label: 'Prueba', value: M.n_test, tip: `<b>Prueba (20 %)</b><br>${fmt.format(M.n_test)}`});
+  hbar('ch-funnel', funnel);
+  setI('in-funnel', A
+    ? `de ${fmt.format(A.ratings_leidos)} reseñas quedan ${fmt.format(A.ratings_tras_kcore)} (${pct(A.ratings_tras_kcore, A.ratings_leidos)}). El filtro ${A.kcore}-core elimina a los clientes y productos con menos de ${A.kcore} reseñas: la mayoría de clientes escribe una sola, y con ellos el modelo no puede aprender sus gustos ni evaluarse. Quedan ${fmt.format(A.usuarios)} clientes y ${fmt.format(A.productos)} productos.`
+    : `se conservaron ${fmt.format(Q.ratings_limpios)} de ${fmt.format(Q.ratings_crudos)} registros.`);
+  const lost = Q.ratings_crudos - Q.ratings_limpios;
+  setI('in-quality', lost === 0
+    ? 'ninguna regla descartó registros: la ingesta ya dejó los datos íntegros. Estas reglas funcionan como verificación automática de calidad en cada ejecución.'
+    : `las reglas descartaron ${fmt.format(lost)} registros (${pct(lost, Q.ratings_crudos)}) antes de guardar.`);
+  // 2. Almacenamiento
+  if (S) {
+    table('tb-storage', ['Tabla Hive', 'Contenido', 'Filas', 'Particionada por', 'Formato', 'Tamaño'],
+      S.tablas.map(t => [`<code>${t.tabla}</code>`, t.contenido, fmt.format(t.filas), t.particiones, 'Parquet (Snappy)', t.mb == null ? '-' : nf(t.mb, 1) + ' MB']), [2, 5]);
+    setI('in-storage', (S.mb_origen ? `los datos originales de Amazon ocupan ${nf(S.mb_origen, 0)} MB comprimidos; ` : '') +
+      `ya limpios y en Parquet ocupan ${nf(S.mb_curated, 1)} MB. Parquet guarda por columnas y comprime, así que una consulta solo lee las columnas que usa; la partición por año y mes permite leer solo los periodos necesarios.`);
+  }
+  // 3. EDA
+  const dist = Object.fromEntries(E.distribucion_rating.map(d => [d.rating, d.n]));
+  const hi = (dist[4] || 0) + (dist[5] || 0);
+  setI('in-rating', `la calificación media es ${nf(R.rating_medio, 2)}★ y el ${pct(dist[5] || 0, R.n_ratings)} de las reseñas son de 5★ (${pct(hi, R.n_ratings)} de 4-5★), mientras que el ${pct(dist[1] || 0, R.n_ratings)} son de 1★. Los clientes tienden a calificar alto o muy bajo; por eso predecir la estrella exacta es difícil y conviene evaluar el modelo por la calidad de la lista que recomienda.`);
+  const act = E.actividad_usuarios, totU = act.reduce((a, d) => a + d.n_users, 0);
+  const le10 = act.filter(d => ['1', '2-5', '6-10'].includes(d.bucket)).reduce((a, d) => a + d.n_users, 0);
+  setI('in-activity', `el ${pct(le10, totU)} de los clientes calificó 10 productos o menos. Hay poca información por cliente, típico de un e-commerce real; el modelo debe aprender de patrones compartidos entre muchos clientes.`);
+  const peak = E.ratings_por_mes.reduce((a, d) => d.n > a.n ? d : a);
+  const years = {}; E.ratings_por_mes.forEach(d => { const y = d.mes.slice(0, 4); years[y] = (years[y] || 0) + d.n; });
+  const topY = Object.entries(years).reduce((a, b) => b[1] > a[1] ? b : a);
+  setI('in-month', `los datos van de ${R.desde.slice(0, 7)} a ${R.hasta.slice(0, 7)}. El año con más reseñas fue ${topY[0]} (${fmt.format(topY[1])}) y el mes pico ${peak.mes} (${fmt.format(peak.n)}). Antes de 2011 casi no hay reseñas porque la Amazon Appstore para Android se lanzó ese año; el último año está incompleto porque el dataset se recopiló a mediados de 2023.`);
+  const c0 = E.categorias[0], totC = E.categorias.reduce((a, d) => a + d.n_ratings, 0);
+  setI('in-cat', `"${esc(c0.category)}" concentra el ${pct(c0.n_ratings, totC)} de las reseñas. La mayoría de las reseñas de Software son de apps de la Amazon Appstore; los programas de PC/Mac (antivirus, impuestos, Office, Adobe...) tienen muchas menos reseñas pero precios mucho más altos (pasa el cursor sobre cada barra).`);
+  const C = E.concentracion_popularidad;
+  setI('in-top', `es una cola larga muy marcada: el 1 % de los productos acumula el ${nf(C.top1pct, 1)} % de las reseñas y el 10 % acumula el ${nf(C.top10pct, 1)} %. Recomendar solo lo popular ignoraría casi todo el catálogo; el reto del modelo es personalizar.`);
+  // 4. Modelo
+  const lp = imp['precision@k'] / pop['precision@k'], ln = imp['ndcg@k'] / pop['ndcg@k'];
+  setI('in-models', `el ALS implícito acierta ${nf(lp, 1)} veces más que recomendar lo más popular (Precision@10 ${nf(imp['precision@k'], 3)} vs ${nf(pop['precision@k'], 3)}) y ordena ${nf(ln, 1)} veces mejor (NDCG@10). En promedio recupera el ${nf(100 * imp['recall@k'], 1)} % de los productos que al cliente le gustaron, eligiendo solo 10 entre ${fmt.format(R.n_items_activos)}. Además usa ${nf(imp.cobertura_catalogo / Math.max(pop.cobertura_catalogo, 1e-9), 0)} veces más productos distintos del catálogo que la lista de populares. El ALS explícito (verde, casi en cero) predice estrellas pero no sirve para ordenar: por eso el modelo final es el implícito.`);
+  setI('in-rmse', exp.rmse < M.baseline_media_global.rmse
+    ? `el ALS se equivoca en promedio ${nf(exp.rmse, 2)} estrellas, frente a ${nf(M.baseline_media_global.rmse, 2)} de predecir siempre la media: mejora un ${nf(100 * (1 - exp.rmse / M.baseline_media_global.rmse), 1)} %.`
+    : `el ALS explícito (RMSE ${nf(exp.rmse, 2)}) no supera a predecir siempre la media (${nf(M.baseline_media_global.rmse, 2)}). Las calificaciones están polarizadas (muchas de 5★ y bastantes de 1★) y cada cliente tiene pocas reseñas, así que la estrella exacta casi no se puede predecir. Para recomendar lo que importa es el orden, y ahí el modelo sí mejora claramente (gráfica de la izquierda).`);
+  const he = M.hiperparametros_explicito, hm = M.hiperparametros_implicito;
+  setI('in-hp', (M.busqueda_explicito.length ? '' : 'esta ejecución usó --fast (sin búsqueda) y valores por defecto. ') +
+    `Modelo explícito: rank=${he.rank}, regParam=${he.regParam}. Modelo implícito (el final): rank=${hm.rank}, regParam=${hm.regParam}, alpha=${hm.alpha}. Entrenamiento: ${nf(M.segundos_entrenamiento, 0)} s.`);
+}
+
+function render() {
+  const E = D.eda, M = D.metrics, Q = D.quality, R = E.resumen, A = D.ingesta;
+  document.getElementById('source').textContent = (A ? 'Datos: ' + A.fuente + ' · ' : 'Datos sintéticos · ') +
+    'ingesta y limpieza (Spark) → Parquet + Hive → EDA (Spark SQL) → ALS (Spark MLlib) → dashboard';
+  const imp = M.als_implicito, pop = M.baseline_popularidad, exp = M.als_explicito;
+  const lift = imp['precision@k'] / pop['precision@k'];
+  const kpis = [
+    ['Ratings limpios', compact(R.n_ratings), `${fmt.format(R.n_ratings)} filas en Parquet`],
+    ['Usuarios / productos', `${compact(R.n_users_activos)} / ${compact(R.n_items_activos)}`, `matriz ${nf(R.dispersion_pct, 2)} % vacía`],
+    ['RMSE (ALS explícito)', nf(exp.rmse, 3), `media global: ${nf(M.baseline_media_global.rmse, 3)}`],
+    [`Precision@${M.k} (ALS)`, nf(imp['precision@k'], 3), `${nf(lift, 1)}× la línea base de popularidad`],
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map(k => `<div class="card c3 kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('');
+
+  vbar('ch-rating', E.distribucion_rating.map(d => ({label: '★'.repeat(d.rating), value: d.n,
+    tip: `<b>${d.rating} estrella(s)</b><br>${fmt.format(d.n)} ratings (${nf(100 * d.n / R.n_ratings, 1)} %)`})));
+  vbar('ch-activity', E.actividad_usuarios.map(d => ({label: d.bucket, value: d.n_users,
+    tip: `<b>${d.bucket} ratings</b><br>${fmt.format(d.n_users)} usuarios`})));
+  line('ch-month', E.ratings_por_mes.map(d => ({label: d.mes, value: d.n,
+    tip: `<b>${d.mes}</b><br>${fmt.format(d.n)} ratings · media ${nf(d.rating_medio, 2)} ★`})));
+  const cats = E.categorias.slice(0, 10);
+  if (E.categorias.length > 10) { const rest = E.categorias.slice(10);
+    cats.push({category: `Otras (${rest.length})`, n_ratings: rest.reduce((a, d) => a + d.n_ratings, 0),
+      rating_medio: rest.reduce((a, d) => a + d.rating_medio * d.n_ratings, 0) / rest.reduce((a, d) => a + d.n_ratings, 0),
+      n_users: null, precio_medio: null}); }
+  hbar('ch-cat', cats.map(d => ({label: d.category, value: d.n_ratings,
+    tip: `<b>${d.category}</b><br>${fmt.format(d.n_ratings)} ratings<br>media ${nf(d.rating_medio, 2)} ★${d.n_users == null ? '' : ' · ' + fmt.format(d.n_users) + ' usuarios'}${d.precio_medio == null ? '' : '<br>precio medio $' + nf(d.precio_medio, 2)}`})));
+  const C = E.concentracion_popularidad;
+  document.getElementById('pop-note').textContent = `Cola larga: el 1 % de los productos concentra el ${nf(C.top1pct, 1)} % de los ratings y el 10 % concentra el ${nf(C.top10pct, 1)} %.`;
+  document.getElementById('gal-top').innerHTML = E.top_productos.map((p, i) => `<div class="pcard">
+    <span class="rank">#${i + 1}</span><div class="img">${img(p.image_url, 'big')}</div>
+    <div class="nm">${prod(p.product_name, p.parent_asin)}</div>
+    <div class="meta">${stars(p.rating_medio)} ${nf(p.rating_medio, 2)}</div>
+    <div class="meta">${fmt.format(p.n_ratings)} ratings · ${esc(p.category)}</div></div>`).join('');
+
+  const groups = ['Precision@' + M.k, 'Recall@' + M.k, 'NDCG@' + M.k, 'MAP@' + M.k], keys = ['precision@k', 'recall@k', 'ndcg@k', 'map@k'];
+  const series = [
+    {name: 'ALS implícito (modelo final)', color: 'var(--series-1)', values: keys.map(k => imp[k])},
+    {name: 'Más populares (línea base)', color: 'var(--series-2)', values: keys.map(k => pop[k])},
+    {name: 'ALS explícito', color: 'var(--series-3)', values: keys.map(k => exp[k])},
+  ];
+  document.getElementById('lg-models').innerHTML = series.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join('');
+  grouped('ch-models', groups, series);
+  vbar('ch-rmse', [{label: 'ALS explícito', value: exp.rmse}, {label: 'Media global', value: M.baseline_media_global.rmse}],
+    {height: 200, fmtv: v => 'RMSE ' + nf(v, 4)});
+  explain(E, M, Q, R, A, D.storage);
+
+  table('tb-quality', ['Regla', 'Registros'], [
+    ['Registros que entran a la limpieza', fmt.format(Q.ratings_crudos)],
+    ['Nulos en campos obligatorios', fmt.format(Q.descartados_nulos)],
+    ['Rating fuera de 1-5', fmt.format(Q.descartados_rating_fuera_rango)],
+    ['Usuario o producto inexistente', fmt.format(Q.descartados_id_inexistente)],
+    ['Duplicados (usuario, producto)', fmt.format(Q.descartados_duplicados)],
+    ['<b>Ratings limpios</b>', '<b>' + fmt.format(Q.ratings_limpios) + '</b>']], [1]);
+  const hp = [...M.busqueda_explicito.map(h => ['Explícito', h.rank, h.regParam, '-', 'RMSE ' + nf(h.rmse_val, 4)]),
+              ...M.busqueda_implicito.map(h => ['Implícito', h.rank, h.regParam, h.alpha, 'NDCG@10 ' + nf(h.ndcg_val, 4)])];
+  table('tb-hp', ['Modelo', 'rank', 'regParam', 'alpha', 'Validación'], hp.length ? hp : [['(ejecutado con --fast)', '', '', '', '']], [1, 2, 3]);
+
+  const sel = document.getElementById('user'), ids = Object.keys(D.demo);
+  sel.innerHTML = ids.map(i => `<option value="${i}">Cliente ${i}</option>`).join('');
+  const showUser = id => {
+    const u = D.demo[id];
+    const who = [u.user_key ? 'ID Amazon ' + u.user_key.slice(0, 12) + '…' : null, u.country, u.age ? u.age + ' años' : null].filter(Boolean).join(' · ');
+    document.getElementById('uinfo').textContent = `${who ? who + ' · ' : ''}${u.history.length} productos calificados · secciones más frecuentes: ${u.top_cats.join(', ')}`;
+    table('tb-hist', ['Producto', 'Sección', 'Calificación', 'Fecha'], u.history.map(h =>
+      [`<div class="prod">${img(h[5])}${prod(h[0], h[4])}</div>`, esc(h[1]), stars(h[2]), `<span class="nw">${h[3]}</span>`]));
+    const top = Math.max(...u.recs.map(r => r[7] || 0)) || 1;
+    table('tb-recs', ['#', 'Producto', 'Sección', 'Precio', 'Afinidad'],
+      u.recs.map(r => [r[0], `<div class="prod">${img(r[6])}${prod(r[1], r[5])}</div>`,
+        `<span class="pill ${u.top_cats.includes(r[2]) ? 'hit' : ''}">${esc(r[2])}</span>`,
+        r[3] == null ? '-' : (r[3] === 0 ? 'Gratis' : '$' + nf(r[3], 2)),
+        r[7] == null ? '-' : `<span class="aff"><i style="width:${Math.round(40 * r[7] / top)}px"></i>${Math.round(100 * r[7] / top)} %</span>`]), [0, 3, 4]);
+  };
+  sel.onchange = () => showUser(sel.value);
+  document.getElementById('rnd').onclick = () => { sel.value = ids[Math.floor(Math.random() * ids.length)]; showUser(sel.value); };
+  showUser(ids[0]);
+}
+document.getElementById('theme').onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark'; render();
+};
+render();
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+</script>
+</body>
+</html>

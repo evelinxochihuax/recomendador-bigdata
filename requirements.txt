@@ -1,0 +1,5 @@
+pyspark>=3.5,<5
+pandas<3
+pyarrow>=14
+matplotlib>=3.7
+setuptools
