@@ -1,13 +1,14 @@
 # Recomendador de productos con Spark
 
-Proyecto final de Big Data. Usamos reseñas reales de Amazon (categoría Software) para hacer un
-sistema que recomienda 10 productos a cada cliente. Todo se procesa con Apache Spark:
+Proyecto final de Big Data basado en las reseñas de Amazon Reviews 2023, categoría Software. El sistema genera recomendaciones de 10 productos por usuario mediante Apache Spark.
 
-1. **Ingesta**: se leen las reseñas y se quitan usuarios y productos con menos de 5 ratings (filtro 5-core).
-2. **Almacenamiento**: los datos limpios se guardan en Parquet y como tablas de Hive.
-3. **Análisis**: consultas con Spark SQL (ratings por mes, productos más populares, etc.).
-4. **Modelo**: ALS de Spark MLlib, comparado contra recomendar "los más populares".
-5. **Dashboard**: una página HTML con los resultados.
+## Etapas del procesamiento
+
+1. **Ingesta y limpieza:** lectura de reseñas y aplicación del filtro 5-core.
+2. **Almacenamiento:** organización de los datos procesados en archivos Parquet y tablas Hive.
+3. **Análisis:** consultas con Spark SQL para identificar patrones de valoración y popularidad de productos.
+4. **Modelo de recomendación:** implementación de ALS con Spark MLlib y comparación con un modelo basado en popularidad.
+5. **Visualización:** presentación de los resultados mediante un dashboard HTML.
 
 Dashboard: [`dashboard/index.html`](dashboard/index.html) (se abre en el navegador, no necesita internet).
 
