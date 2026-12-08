@@ -47,13 +47,14 @@ def main():
 
     # regla 2: rating entre 1 y 5
     r2 = r1.filter(F.col("rating").between(1, 5))
-    quality["descartados_rating_fuera_rango"] = quality["ratings_crudos"] - quality["descartados_nulos"] - r2.count()
+    n2 = r2.count()
+    quality["descartados_rating_fuera_rango"] = quality["ratings_crudos"] - quality["descartados_nulos"] - n2
 
     # regla 3: el usuario y el producto tienen que existir
     r3 = (r2.join(products.select("item_id"), "item_id", "left_semi")
             .join(users.select("user_id"), "user_id", "left_semi"))
     n3 = r3.count()
-    quality["descartados_id_inexistente"] = r2.count() - n3
+    quality["descartados_id_inexistente"] = n2 - n3
 
     # regla 4: un rating por usuario y producto
     r4 = (r3.withColumn("rn", F.row_number().over(
