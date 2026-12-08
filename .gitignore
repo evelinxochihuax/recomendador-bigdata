@@ -1,12 +1,1 @@
-# datos y cosas que se generan al correr el pipeline
-data/
-models/
-spark-warehouse/
-metastore_db/
-checkpoints/
-derby.log
-__pycache__/
-*.pyc
-.venv/
-venv/
-.DS_Store
+
